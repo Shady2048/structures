@@ -342,13 +342,22 @@ def parse_unary(tokens):
         return {"tag": "unary-", "operand": operand}, tokens
     return parse_complex_expression(tokens)
 
+#Adding exponent and modulus
+def parse_exponent_and_modulus(tokens):
+    """term ::= unary { ("**" | "%") unary }"""
+    left, tokens = parse_unary(tokens)
+    while tokens[0]["tag"] in ["**", "%"]:
+        operator = tokens[0]["tag"]
+        right, tokens = parse_unary(tokens[1:])
+        left = {"tag": operator, "left": left, "right": right}
+    return left, tokens
 
 def parse_term(tokens):
     """term ::= unary { ("*" | "/") unary }"""
-    left, tokens = parse_unary(tokens)
+    left, tokens = parse_exponent_and_modulus(tokens)
     while tokens[0]["tag"] in ["*", "/"]:
         operator = tokens[0]["tag"]
-        right, tokens = parse_unary(tokens[1:])
+        right, tokens = parse_exponent_and_modulus(tokens[1:])
         left = {"tag": operator, "left": left, "right": right}
     return left, tokens
 

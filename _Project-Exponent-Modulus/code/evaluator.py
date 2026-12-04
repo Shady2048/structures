@@ -863,7 +863,7 @@ def evaluate(ast, environment):
     # Python's operators deliberately provide the Chapter 3 behavior:
     # string + string concatenates, string * integer repeats, and integer *
     # string repeats in the opposite order. Numeric behavior is unchanged.
-    if ast["tag"] in ("+", "-", "*", "/"):
+    if ast["tag"] in ("+", "-", "*", "/", "**", "%"):
         left, status = evaluate(ast["left"], environment)
         if status is not None:
             return left, status
@@ -890,6 +890,12 @@ def evaluate(ast, environment):
             return left - right, None
         if ast["tag"] == "*":
             return left * right, None
+        #adding support for exponentiation and modulus 
+        if ast["tag"] == "**":
+            return pow(left, right), None
+        if ast["tag"] == "%":
+            return left % right, None
+        
         return left / right, None
 
     if ast["tag"] == "print":
